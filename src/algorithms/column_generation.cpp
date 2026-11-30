@@ -261,7 +261,7 @@ const ColumnGenerationOutput generalizedassignmentsolver::column_generation(
     cgs_parameters.timer = parameters.timer;
     cgs_parameters.solver_name
         = columngenerationsolver::s2lps(parameters.linear_programming_solver);
-    cgs_parameters.internal_diving = columngenerationsolver::Activation::Always;
+    cgs_parameters.internal_diving = columngenerationsolver::Activation::Initial;
     cgs_parameters.self_adjusting_wentges_smoothing = true;
     cgs_parameters.automatic_directional_smoothing = true;
     auto cgscg_output = columngenerationsolver::column_generation(model, cgs_parameters);
@@ -290,7 +290,7 @@ const ColumnGenerationHeuristicGreedyOutput generalizedassignmentsolver::column_
     cgsg_parameters.timer = parameters.timer;
     cgsg_parameters.column_generation_parameters.solver_name
         = columngenerationsolver::s2lps(parameters.linear_programming_solver);
-    cgsg_parameters.internal_diving = columngenerationsolver::Activation::Always;
+    cgsg_parameters.internal_diving = columngenerationsolver::Activation::Initial;
     cgsg_parameters.column_generation_parameters.self_adjusting_wentges_smoothing = true;
     cgsg_parameters.column_generation_parameters.automatic_directional_smoothing = true;
     cgsg_parameters.new_solution_callback = [&instance, &algorithm_formatter](
