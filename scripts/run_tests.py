@@ -90,7 +90,7 @@ if args.tests is None or "greedy" in args.tests:
                 instance)
         json_output_path = os.path.join(
                 args.directory,
-                algorithm.replace("-", "_"),
+                "column_generation_heuristic_greedy",
                 instance + ".json")
         if not os.path.exists(os.path.dirname(json_output_path)):
             os.makedirs(os.path.dirname(json_output_path))
