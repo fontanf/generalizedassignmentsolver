@@ -58,11 +58,15 @@ public:
         fixed_agents_(instance.number_of_agents())
     {  }
 
-    virtual std::vector<std::shared_ptr<const Column>> initialize_pricing(
-            const std::vector<std::pair<std::shared_ptr<const Column>, Value>>& fixed_columns);
-
     virtual PricingOutput solve_pricing(
-            const std::vector<Value>& duals);
+            bool solve_feasibility,
+            const std::vector<std::pair<std::shared_ptr<const Column>, Value>>& fixed_columns,
+            const std::vector<std::shared_ptr<const columngenerationsolver::BranchingDecision>>& branching_decisions,
+            const std::unordered_set<std::shared_ptr<const Column>>& tabu,
+            const std::vector<Value>& duals,
+            const std::vector<std::pair<std::shared_ptr<const columngenerationsolver::Cut>, Value>>& cut_duals,
+            PricingType pricing_type,
+            Value overcost_goal);
 
 private:
 
@@ -141,8 +145,15 @@ Solution columns2solution(
     return solution;
 }
 
-std::vector<std::shared_ptr<const Column>> PricingSolver::initialize_pricing(
-            const std::vector<std::pair<std::shared_ptr<const Column>, Value>>& fixed_columns)
+PricingOutput PricingSolver::solve_pricing(
+            bool solve_feasibility,
+            const std::vector<std::pair<std::shared_ptr<const Column>, Value>>& fixed_columns,
+            const std::vector<std::shared_ptr<const columngenerationsolver::BranchingDecision>>&,
+            const std::unordered_set<std::shared_ptr<const Column>>&,
+            const std::vector<Value>& duals,
+            const std::vector<std::pair<std::shared_ptr<const columngenerationsolver::Cut>, Value>>&,
+            PricingType,
+            Value)
 {
     std::fill(fixed_items_.begin(), fixed_items_.end(), -1);
     std::fill(fixed_agents_.begin(), fixed_agents_.end(), -1);
@@ -161,12 +172,7 @@ std::vector<std::shared_ptr<const Column>> PricingSolver::initialize_pricing(
             }
         }
     }
-    return {};
-}
 
-PricingOutput PricingSolver::solve_pricing(
-            const std::vector<Value>& duals)
-{
     PricingOutput output;
     Value reduced_cost_bound = 0.0;
 
@@ -185,8 +191,10 @@ PricingOutput PricingSolver::solve_pricing(
                 ++item_id) {
             if (fixed_items_[item_id] == 1)
                 continue;
-            double profit
-                = duals[instance_.number_of_agents() + item_id]
+            // In the feasibility phase, the objective is zeroed.
+            double profit = (solve_feasibility)?
+                duals[instance_.number_of_agents() + item_id]:
+                duals[instance_.number_of_agents() + item_id]
                 - instance_.cost(item_id, agent_id);
             if (profit <= 0
                     || instance_.weight(item_id, agent_id)
@@ -227,7 +235,7 @@ PricingOutput PricingSolver::solve_pricing(
         output.columns.push_back(std::shared_ptr<const Column>(new Column(column)));
         reduced_cost_bound = (std::min)(
                 reduced_cost_bound,
-                columngenerationsolver::compute_reduced_cost(column, duals));
+                compute_reduced_cost(solve_feasibility, column, duals));
     }
 
     output.overcost = instance_.number_of_agents() * std::min(0.0, reduced_cost_bound);
@@ -253,7 +261,7 @@ const ColumnGenerationOutput generalizedassignmentsolver::column_generation(
     cgs_parameters.timer = parameters.timer;
     cgs_parameters.solver_name
         = columngenerationsolver::s2lps(parameters.linear_programming_solver);
-    cgs_parameters.internal_diving = true;
+    cgs_parameters.internal_diving = columngenerationsolver::Activation::Always;
     cgs_parameters.self_adjusting_wentges_smoothing = true;
     cgs_parameters.automatic_directional_smoothing = true;
     auto cgscg_output = columngenerationsolver::column_generation(model, cgs_parameters);
@@ -282,7 +290,7 @@ const ColumnGenerationHeuristicGreedyOutput generalizedassignmentsolver::column_
     cgsg_parameters.timer = parameters.timer;
     cgsg_parameters.column_generation_parameters.solver_name
         = columngenerationsolver::s2lps(parameters.linear_programming_solver);
-    cgsg_parameters.internal_diving = true;
+    cgsg_parameters.internal_diving = columngenerationsolver::Activation::Always;
     cgsg_parameters.column_generation_parameters.self_adjusting_wentges_smoothing = true;
     cgsg_parameters.column_generation_parameters.automatic_directional_smoothing = true;
     cgsg_parameters.new_solution_callback = [&instance, &algorithm_formatter](

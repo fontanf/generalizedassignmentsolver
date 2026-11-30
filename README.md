@@ -33,6 +33,7 @@ It is possible to solve the variant where not all items have to be assigned by a
   - Column generation `--algorithm column-generation --linear-programming-solver highs`
   - Greedy `--algorithm column-generation-heuristic-greedy --linear-programming-solver highs`
   - Limited discrepency search `--algorithm column-generation-heuristic-limited-discrepancy-search --linear-programming-solver highs`
+  - The linear programming solver can be `clp`, `highs`, `cplex` or `knitro`, depending on the solvers enabled at compile time (e.g. `-DGENERALIZEDASSIGNMENTSOLVER_USE_KNITRO=ON`, which requires the `KNITRODIR` environment variable)
 
 ## Usage (command line)
 

@@ -89,10 +89,13 @@ endif()
 if(GENERALIZEDASSIGNMENTSOLVER_USE_CPLEX)
     set(COLUMNGENERATIONSOLVER_USE_CPLEX ON)
 endif()
+if(GENERALIZEDASSIGNMENTSOLVER_USE_KNITRO)
+    set(COLUMNGENERATIONSOLVER_USE_KNITRO ON)
+endif()
 FetchContent_Declare(
     columngenerationsolver
     GIT_REPOSITORY https://github.com/fontanf/columngenerationsolver.git
-    GIT_TAG 556971624c92c23c961371ce5721ff9eb920a874
+    GIT_TAG f24f2556e6d757e472303675bb1c70ccf0991afc
     #SOURCE_DIR "${PROJECT_SOURCE_DIR}/../columngenerationsolver/"
     EXCLUDE_FROM_ALL)
 FetchContent_MakeAvailable(columngenerationsolver)

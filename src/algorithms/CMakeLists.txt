@@ -17,18 +17,6 @@ target_link_libraries(GeneralizedAssignmentSolver_milp PUBLIC
     MathOptSolversCMake::mathopt)
 add_library(GeneralizedAssignmentSolver::milp ALIAS GeneralizedAssignmentSolver_milp)
 
-if(GENERALIZEDASSIGNMENTSOLVER_USE_KNITRO)
-    add_library(GeneralizedAssignmentSolver_milp_knitro)
-    target_sources(GeneralizedAssignmentSolver_milp_knitro PRIVATE
-        milp_knitro.cpp)
-    target_include_directories(GeneralizedAssignmentSolver_milp_knitro PUBLIC
-        ${PROJECT_SOURCE_DIR}/include)
-    target_link_libraries(GeneralizedAssignmentSolver_milp_knitro PUBLIC
-        GeneralizedAssignmentSolver_generalizedassignment
-        KnitroCpp::knitrocpp)
-    add_library(GeneralizedAssignmentSolver::milp_knitro ALIAS GeneralizedAssignmentSolver_milp_knitro)
-endif()
-
 add_library(GeneralizedAssignmentSolver_local_search)
 target_sources(GeneralizedAssignmentSolver_local_search PRIVATE
     local_search.cpp)
