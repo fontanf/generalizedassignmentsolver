@@ -71,10 +71,12 @@ endif()
 if(GENERALIZEDASSIGNMENTSOLVER_USE_SMSPP)
     set(MATHOPTSOLVERSCMAKE_USE_SMSPP ON)
 endif()
+set(MATHOPTSOLVERSCMAKE_BUILD_TESTS OFF)
+set(MATHOPTSOLVERSCMAKE_BUILD_APP OFF)
 FetchContent_Declare(
     mathoptsolverscmake
     GIT_REPOSITORY https://github.com/fontanf/mathoptsolverscmake.git
-    GIT_TAG 7788a867fdfdd853ad9c0df7f0cdf15411a0f071
+    GIT_TAG f167a38d8d240b13029be39deee2b995dec81a45
     #SOURCE_DIR "${PROJECT_SOURCE_DIR}/../mathoptsolverscmake/"
     EXCLUDE_FROM_ALL)
 FetchContent_MakeAvailable(mathoptsolverscmake)
